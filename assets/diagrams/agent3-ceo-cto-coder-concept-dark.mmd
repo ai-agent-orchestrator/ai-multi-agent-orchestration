@@ -6,7 +6,7 @@ flowchart LR
   subgraph AXIS["LIFE ORGANIZER · MIDDLE AXIS"]
     direction TB
     P["Action Plan"]
-    F["Filters<br/>security · cost · equalizer"]
+    F["Filters<br/>basic keyword filter"]
     C["Checklist + Alarm"]
   end
   subgraph EXEC["EXECUTION"]
@@ -16,13 +16,12 @@ flowchart LR
   end
   subgraph MIRROR["LIFE BALANCER · WEEKLY MIRROR"]
     direction TB
-    B["Human vs AI activity<br/>per life area"]
+    B["Human vs AI activity<br/>per life area<br/>feeds next week"]
   end
   HUMAN --> AXIS --> EXEC --> MIRROR
   P --> F
   F ~~~ C
   T --> K
-  MIRROR -. next week .-> HUMAN
   classDef strategy fill:#173b3e,stroke:#66cfc8,color:#e6edf6
   classDef arch fill:#342a4c,stroke:#b39ae5,color:#e6edf6
   classDef eng fill:#18344b,stroke:#5ba7db,color:#e6edf6

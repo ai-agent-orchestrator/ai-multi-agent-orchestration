@@ -3,42 +3,25 @@ flowchart TB
         direction LR
         Owner["Owner<br/>Decisions and Prompt Review"]
         Google["Google AI Mode<br/>Broad, Current Research"]
-        Claude["Claude<br/>Harness Design, Review<br/>and Verification"]
-        Codex["Codex<br/>Coder<br/>Implements Specs, Nightly Runs"]
+        Claude["Claude<br/>Design, Review<br/>and Verification"]
+        Codex["Codex<br/>Coder<br/>Implements Specs"]
         Owner -->|"Approves research packs"| Google
         Google -->|"Findings"| Claude
-        Claude -->|"Specs and Contracts"| Codex
+        Claude -->|"Specs"| Codex
         Owner -.->|"Confirms decisions"| Claude
     end
 
-    Codex -.-> Spring
-
-    subgraph Runtime["RUNTIME DESIGN"]
+    subgraph Runtime["RUNTIME (1.0)"]
         direction TB
-        Spring["Spring Boot Control Plane<br/>Authorization, Policy and Cost Ledger"]
-        Python["Python FastAPI Orchestrator<br/>Dispatch, Concurrency and Budget"]
-        Mask["Masking and Injection Checks<br/>Own code, before any model"]
-        InputRails["NVIDIA NeMo Guardrails - extension<br/>Input Content Checks"]
-        Queue["Task Queue<br/>Bounded Jobs and Retries"]
-        Memory["memvid Memory<br/>Authorized, Source-Linked Evidence"]
-        Sandbox["NVIDIA NemoClaw / OpenShell - extension<br/>Supported Agent + Tool Sandbox"]
-        subgraph Workers["EXECUTION WORKERS"]
-            direction LR
-            W1["Local Small Model<br/>Classify and Tag"]
-            W2["Approved Cloud Model<br/>Research and Verification"]
-        end
-        Validate["Validation and Usage Accounting<br/>Results, Trace and Cost"]
-        OutputRails["NVIDIA NeMo Guardrails - extension<br/>Output Content Checks"]
-        Spring --> Python --> Mask --> InputRails -->|"Allowed"| Queue
-        Queue --> Memory
-        Memory --> W1
-        Memory --> W2
-        Queue -.->|"Agent Tasks Only"| Sandbox
-        Sandbox -.-> W2
-        W1 --> OutputRails
-        W2 --> OutputRails
-        OutputRails -->|"Allowed"| Validate
+        Spring["Spring Boot API<br/>Login and Requests"]
+        Python["Python FastAPI<br/>Question Handling"]
+        Filter["Basic Keyword Filter<br/>Blocked-word list"]
+        Rag["Vector RAG<br/>Single Vector Store"]
+        Model["Model API Call<br/>Answer"]
+        Spring --> Python --> Filter -->|"Allowed"| Rag --> Model
     end
+
+    Development ~~~ Runtime
 
     classDef strategy fill:#173b3e,stroke:#66cfc8,stroke-width:2px,color:#e6edf6
     classDef architecture fill:#342a4c,stroke:#b39ae5,stroke-width:2px,color:#e6edf6
@@ -54,11 +37,9 @@ flowchart TB
     class Claude architecture
     class Codex engineering
     class Spring java
-    class Python,Memory python
-    class Mask,InputRails,OutputRails,Sandbox nvidia
-    class Queue control
-    class W1,W2 worker
-    class Validate result
+    class Python python
+    class Filter nvidia
+    class Rag control
+    class Model worker
     style Development fill:#141f2c,stroke:#455f79,stroke-width:1.5px,color:#c9d8eb
     style Runtime fill:#141f2c,stroke:#455f79,stroke-width:1.5px,color:#c9d8eb
-    style Workers fill:#261b19,stroke:#b57d55,stroke-width:2px,color:#efc19e

@@ -10,7 +10,7 @@ The goal is simple: spend less time on mechanical work and more on research, str
 | 2026 | 1. **Researcher** finds and decides, **NightCoder** builds overnight, **Life Organizer + Life Balancer** turn it into daily action.<br>2. Develop **commercial Legal and Medical AI multi-agent programs** on the same engine. |
 | 2027 | Advance and commercialize: deeper domain-specific agents (legal, medical) and function-specific components with improved agents, taken to market. |
 
-| | Agent 1 · Researcher + Edge Equalizer | Agent 2 · NightCoder Relay | Agent 3 · Life Organizer + Life Balancer |
+| | Agent 1 · Researcher | Agent 2 · NightCoder Relay | Agent 3 · Life Organizer + Life Balancer |
 | --- | --- | --- | --- |
 | Job | turn feeds and long AI-chat drafts into reviewed research and decisions | build code overnight from specs and verify it | turn results into daily and weekly action, keep life areas in balance |
 | Agents | local Llama · Google AI · Claude (verification) | Claude (CTO, specs) · Codex CLI | owner · Google AI · Claude |
@@ -18,13 +18,11 @@ The goal is simple: spend less time on mechanical work and more on research, str
 | Human step | approve what leaves the device, decide | review and merge | set priorities, act |
 | Status | pipeline built and offline-tested; engine being rebuilt | in daily use; v2.2 in development | concept design, private |
 
-[![Multi-agent architecture: Google, Claude, Codex, NVIDIA and Meta/Llama](assets/diagrams/orchestration-architecture-dark.png)](assets/diagrams/orchestration-architecture-dark.svg)
+[![Development workflow and 1.0 runtime: Spring Boot API, FastAPI, basic keyword filter, vector RAG, model API call](assets/diagrams/orchestration-architecture-dark.png)](assets/diagrams/orchestration-architecture-dark.svg)
 
-[![Asynchronous execution flow with NVIDIA Guardrails and NemoClaw](assets/diagrams/orchestration-runtime-dark.png)](assets/diagrams/orchestration-runtime-dark.svg)
+*Development workflow and the public 1.0 runtime.*
 
-*Proposed orchestration architecture and runtime flow.*
-
-A portfolio hub for designing, building and verifying **multi-agent system harnesses**: role separation between models, safety and cost gates, privacy masking and a replaceable memory layer. The designs below are in active development. Status labels in each table state what is implemented, what is a design, and what is an extension.
+A portfolio hub for designing, building and verifying **multi-agent system harnesses**: role separation between models, a basic input filter and a simple retrieval layer. The designs below are in active development. Status labels in each table state what is implemented, what is a design, and what is an extension.
 
 ## Who am I
 
@@ -38,32 +36,14 @@ Medical background
 
 ## Three Multi-Agent Systems
 
-### Agent 1 · Researcher (Draft to Done + Edge Equalizer)
+### Agent 1 · Researcher (Draft to Done)
 
-Long brainstorming drafts carry the owner's sharpest ideas, and ordinary summarization flattens them into clichés. The Edge Equalizer is a LangChain + LangGraph retrieval engine that sits between the safety gate and the local Llama: it parses the draft into an ontology, searches with keywords and vectors, and builds a brief that fits the model's window without dropping protected ideas.
-
-**Concept design**
-
-[![Draft to Done concept: local intake, shared safety gate, Edge Equalizer with two knobs and token diet, local Llama, owner review, Google AI Mode, Claude verification](assets/diagrams/agent2-research-concept-dark.png)](assets/diagrams/agent2-research-concept-dark.svg)
-
-| Knob | Low | High |
-| --- | --- | --- |
-| 1 · Spear: similarity threshold | broad exploration, distant connections | precise, only closely matching passages |
-| 2 · Shield: edge preservation weight | readable summary in ontology order | extract-only, golden phrases first, clichés cut |
-
-Presets combine the two: **research and idea fusion** (spear low, shield high) and **evidence analysis** (spear high, shield high). Thresholds are calibrated per embedding model on a golden set, not fixed numbers. Everything else (token budget, protection rules, score weights) is versioned configuration, not a knob.
-
-**Current prototype**
-
-[![Draft to Done prototype: built pipeline, engine prototype parts and extension steps](assets/diagrams/agent2-research-prototype-dark.png)](assets/diagrams/agent2-research-prototype-dark.svg)
+Long brainstorming drafts and feeds are summarized for owner review. The public version uses a basic single vector RAG (LangChain + one vector store): it searches the draft, builds a short brief for the model and leaves the decision to the owner.
 
 | Built or measured | Extension |
 | --- | --- |
-| Draft to Done pipeline: inputs, redaction, local summaries, tiers, tables, AI Mode pack, board, Calendar and Tasks (offline tests) | Ontology parser with causal links |
-| Real E5 + memvid retrieval on a synthetic set: vector Hit@1 6/6, Hit@3 6/6 ([legal-intake-fastapi-lab](https://github.com/ai-agent-orchestrator/legal-intake-fastapi-lab), B02b) | Two knobs, presets and calibrated thresholds |
-| Engine package skeleton with synthetic tests ([langchain-rag-research-agent](https://github.com/ai-agent-orchestrator/langchain-rag-research-agent), formerly python-memvid-guardrail) | Edge scorer and reranking |
-| Long-prompt brief prototype: hybrid recall 0.943 vs 0.0 for head truncation, fake embedder on 41.6 synthetic pages | LangGraph token diet and LangSmith edge-recall evaluation |
-| | Engine wired into Draft to Done in place of the compression step; real-account runs |
+| Draft to Done pipeline: inputs, redaction, local summaries, tiers, tables, AI Mode pack, board, Calendar and Tasks (offline tests) | Real-account runs |
+| Basic vector retrieval on a synthetic set ([legal-intake-fastapi-lab](https://github.com/ai-agent-orchestrator/legal-intake-fastapi-lab)) | |
 
 ### Agent 2 · NightCoder Relay
 
@@ -86,7 +66,7 @@ Claude or the owner writes specs. The relay hands them to a coder CLI one by one
 
 ### Agent 3 · Life Organizer + Life Balancer (CEO-CTO-Coder)
 
-Not more agents, but three clear roles, one controlled axis in the middle, and a weekly look back. The **Life Organizer** turns ideas into small tasks, filters research before it reaches a coder, keeps every agent on a checklist and stops loops, overspend and failures. The **Life Balancer** compares, per life area, what the person did and what AI did; AI work counts only after the person approves it.
+Not more agents, but three clear roles, one controlled axis in the middle, and a weekly look back. The **Life Organizer** turns ideas into small tasks, filters research before it reaches a coder, keeps every agent on a checklist. The **Life Balancer** compares, per life area, what the person did and what AI did; AI work counts only after the person approves it.
 
 **Concept design**
 
@@ -95,7 +75,7 @@ Not more agents, but three clear roles, one controlled axis in the middle, and a
 | Part | Role |
 | --- | --- |
 | CEO · person + Google AI | think, research, decide; approve anything irreversible |
-| Life Organizer | Action Plan (ideas → tasks) · filters (security, cost, equalizer) · Checklist + Alarm |
+| Life Organizer | Action Plan (ideas → tasks) · basic keyword filter · Checklist + Alarm |
 | CTO · Claude / Coder · Codex via NightCoder Relay | specs and review / gated, capped overnight implementation (agent 2) |
 | Life Balancer | weekly mirror of human vs AI activity per life area, against the person's own weights |
 
@@ -113,24 +93,22 @@ The foundation below is implemented at demo scope. Everything under "Extension" 
 | Foundation | API and persistence | Java 21 · Spring Boot · REST · JSON contracts · JPA / SQL | Implemented (demo scope), [legal-ai-intake-system](https://github.com/ai-agent-orchestrator/legal-ai-intake-system) |
 | Foundation | Concurrency | Virtual Threads · asynchronous HTTP calls · SSE | Implemented (demo scope) |
 | Foundation | Client and operations | React · Vite · Actuator · Prometheus | Implemented (demo scope) |
-| Foundation | Application controls | Authentication · privacy output guard · risk and audit history · cost controls | Implemented (demo scope) |
+| Foundation | Application controls | Authentication · basic keyword filter · audit log | Implemented (demo scope) |
 | Extension | Async execution | Spring Boot virtual threads with bulkhead and circuit breaker; FastAPI asyncio with cancel-safe billing; measured before and after | Design and phase specs, measurements pending, [spring-fastapi-async-refactor](https://github.com/ai-agent-orchestrator/spring-fastapi-async-refactor) |
 | Extension | Memory layer | Spring authorizes, FastAPI executes, memvid remembers: case-level memory files, authorization before file access, source-linked evidence | Architecture proposal, integration and production security not yet validated, [spring-memvid-ai-backend](https://github.com/ai-agent-orchestrator/spring-memvid-ai-backend) |
 | Extension | Agent 1 · Researcher (Draft to Done) | Local intake, masking, cost ledger, local cards, reviewed research packs (see above) | In development, [nightcoder](https://github.com/ai-agent-orchestrator/nightcoder) |
-| Extension | Agent 1 · Edge Equalizer engine | Ontology parsing, keyword + vector search, two knobs, LangGraph token diet, LangSmith evaluation | Design reviewed, prototype parts, [langchain-rag-research-agent](https://github.com/ai-agent-orchestrator/python-memvid-guardrail) |
+| Extension | Agent 1 · Retrieval | Single vector RAG (LangChain + one vector store) | Prototype |
 | Extension | Agent 2 · NightCoder Relay | Spec inbox, lanes, scheduler, gates, subscription-only coding agents, hard daily caps | In development, [nightcoder](https://github.com/ai-agent-orchestrator/nightcoder) |
 | Extension | Legal intake product | Spring Boot + FastAPI hybrid with memvid memory; commercialization as an extension | In development, [legal-ai-intake-system](https://github.com/ai-agent-orchestrator/legal-ai-intake-system) |
 | Extension | Agent 3 · Life Organizer + Life Balancer | Life Organizer (Action Plan, filter chain, Checklist + Alarm, exception routing, weekend→weekday context bridge) and Life Balancer (weekly human vs AI review) | Concept design, private repository |
-| Extension | Shared harness core | Extract the common layer (role contracts, safety and cost gates, masking, memory boundary) so new domain modules attach to it | Extension |
-| Extension | Content guardrails | NVIDIA NeMo Guardrails | Extension |
-| Extension | Agent execution security | NVIDIA NemoClaw / OpenShell for supported agent runtimes | Extension |
+| Extension | Shared harness core | Extract the common layer (role contracts, basic filter, memory boundary) so new domain modules attach to it | Extension |
 | Extension | Inference workers | Meta Llama | Model version and hosting to be selected and validated |
 
-The inference-worker model for this extension is [Meta Llama](https://github.com/meta-llama/llama-models). The exact model version and hosting option remain to be selected and validated. Input/output guardrails, bounded retries, privacy checks, and usage accounting remain part of the proposed runtime regardless of model choice.
+The inference-worker model for this extension is [Meta Llama](https://github.com/meta-llama/llama-models). The exact model version and hosting option remain to be selected and validated. A basic input filter stays in front of the model regardless of model choice.
 
 ## Direction
 
-Going forward, my work concentrates on **multi-agent system harness engineering**: a reusable core for role separation, safety and cost gates, privacy masking and memory, with domain modules (research, overnight development, legal intake) attached to it. Each design is built in small steps, written down with its limits, and checked by tests and measurements before it is described as working.
+Going forward, my work concentrates on **multi-agent system harness engineering**: a reusable core for role separation, a basic filter and memory, with domain modules (research, overnight development, legal intake) attached to it. Each design is built in small steps, written down with its limits, and checked by tests and measurements before it is described as working.
 
 ## More in this repository
 
