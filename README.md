@@ -102,6 +102,7 @@ The foundation below is implemented at demo scope. Everything under "Extension" 
 | Extension | Legal intake product | Spring Boot + FastAPI hybrid with memvid memory; commercialization as an extension | In development, [legal-ai-intake-system](https://github.com/ai-agent-orchestrator/legal-ai-intake-system) |
 | Extension | Agent 3 · Life Organizer + Life Balancer | Life Organizer (Action Plan, filter chain, Checklist + Alarm, exception routing, weekend→weekday context bridge) and Life Balancer (weekly human vs AI review) | Concept design, private repository |
 | Extension | Shared harness core | Extract the common layer (role contracts, basic filter, memory boundary) so new domain modules attach to it | Extension |
+| Extension | Agent execution security | NVIDIA NemoClaw / OpenShell for supported agent runtimes | Extension |
 | Extension | Inference workers | Meta Llama | Model version and hosting to be selected and validated |
 
 The inference-worker model for this extension is [Meta Llama](https://github.com/meta-llama/llama-models). The exact model version and hosting option remain to be selected and validated. A basic input filter stays in front of the model regardless of model choice.

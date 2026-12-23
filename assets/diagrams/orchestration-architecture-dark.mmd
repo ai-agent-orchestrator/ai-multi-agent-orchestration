@@ -18,7 +18,9 @@ flowchart TB
         Filter["Basic Keyword Filter<br/>Blocked-word list"]
         Rag["Vector RAG<br/>Single Vector Store"]
         Model["Model API Call<br/>Answer"]
+        Sandbox["NVIDIA NemoClaw / OpenShell - extension<br/>Agent Sandbox"]
         Spring --> Python --> Filter -->|"Allowed"| Rag --> Model
+        Python -.->|"Agent Tasks Only"| Sandbox
     end
 
     Development ~~~ Runtime
@@ -41,5 +43,6 @@ flowchart TB
     class Filter nvidia
     class Rag control
     class Model worker
+    class Sandbox nvidia
     style Development fill:#141f2c,stroke:#455f79,stroke-width:1.5px,color:#c9d8eb
     style Runtime fill:#141f2c,stroke:#455f79,stroke-width:1.5px,color:#c9d8eb
